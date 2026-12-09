@@ -24,6 +24,12 @@ async function launch(): Promise<Browser> {
   const args = ["--disable-blink-features=AutomationControlled"];
 
   if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    // @sparticuz/chromium only unpacks the system libraries Chromium needs (libnss3 etc.)
+    // and sets LD_LIBRARY_PATH when it detects a Node 20/22 Lambda via this variable.
+    // Vercel (build and functions) runs on Amazon Linux 2023 but does not set it,
+    // which makes Chromium fail with "libnss3.so: cannot open shared object file".
+    // Must be set before the import: the package reads it when it loads.
+    process.env.AWS_LAMBDA_JS_RUNTIME ??= "nodejs22.x";
     const sparticuz = (await import("@sparticuz/chromium")).default;
     return chromium.launch({
       executablePath: await sparticuz.executablePath(),
