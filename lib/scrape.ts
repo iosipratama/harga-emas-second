@@ -31,11 +31,22 @@ async function launch(): Promise<Browser> {
     // Must be set before the import: the package reads it when it loads.
     process.env.AWS_LAMBDA_JS_RUNTIME ??= "nodejs22.x";
     const sparticuz = (await import("@sparticuz/chromium")).default;
-    return chromium.launch({
-      executablePath: await sparticuz.executablePath(),
-      args: [...sparticuz.args, ...args],
-      headless: true,
-    });
+
+    // During `next build`, several worker processes render pages at once and share /tmp.
+    // The first one unpacks /tmp/chromium; the others can see the file while it is still
+    // being written and fail with ETXTBSY (or a partial binary). Wait and try again.
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await chromium.launch({
+          executablePath: await sparticuz.executablePath(),
+          args: [...sparticuz.args, ...args],
+          headless: true,
+        });
+      } catch (e) {
+        if (attempt >= 5) throw e;
+        await new Promise((r) => setTimeout(r, 1500 * attempt));
+      }
+    }
   }
 
   if (process.env.CHROME_PATH) {
