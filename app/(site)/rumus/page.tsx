@@ -8,7 +8,7 @@ import { loadPrices, oneGram } from "@/lib/prices";
 import styles from "./rumus.module.css";
 
 export const metadata: Metadata = { title: "Rumus" };
-export const revalidate = 1800;
+export const revalidate = 600;
 
 // Keep in sync with buildRows() in lib/prices.ts.
 const FORMULAS = [

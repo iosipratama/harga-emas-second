@@ -7,7 +7,7 @@ import { NextPageLink } from "@/components/ui/LinkCard";
 import { loadPrices, oneGram } from "@/lib/prices";
 
 export const metadata: Metadata = { title: "Cara baca harga" };
-export const revalidate = 1800;
+export const revalidate = 600;
 
 const ZONES = [
   { title: "Murah", color: "var(--color-zone-cheap)", text: "Di bawah kisaran. Untung buat pembeli, rugi buat penjual." },

@@ -9,8 +9,9 @@ import { LinkCard } from "@/components/ui/LinkCard";
 import { loadPrices, oneGram } from "@/lib/prices";
 import styles from "./home.module.css";
 
-// Rebuilt in the background at most every 30 minutes (ISR). Must be a literal; matches PRICES_TTL.
-export const revalidate = 1800;
+// Re-rendered in the background at most every 10 minutes to pick up new prices.
+// Must be a literal; matches PRICES_TTL in lib/prices.ts.
+export const revalidate = 600;
 
 export default async function HomePage() {
   const { data, error } = await loadPrices();

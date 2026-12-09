@@ -1,17 +1,15 @@
-// Scraper logammulia.com pakai headless Chrome.
+// Opens logammulia.com in headless Google Chrome and returns the visible page text.
+// Used only by scripts/update-prices.ts (GitHub Actions or locally), never by the website.
 //
-// Kenapa pakai browser: logammulia.com adalah aplikasi Nuxt. HTML-nya kosong,
-// harga baru muncul setelah JavaScript memanggil API mereka (yang responsnya
-// dienkripsi). Jadi cara paling stabil adalah membuka halaman seperti pengunjung
-// biasa lalu membaca teks yang tampil.
+// Why a browser: logammulia.com is a Nuxt app. The HTML is empty and prices appear only
+// after JavaScript calls their API (whose responses are encrypted). Reading the rendered
+// text, like a visitor would, is the most stable option.
 //
-// Akamai (CDN mereka) menolak user agent "HeadlessChrome", jadi kita pakai
-// user agent Chrome biasa.
-//
-// Lokal: pakai Google Chrome yang terpasang (atau CHROME_PATH).
-// Vercel: pakai @sparticuz/chromium.
+// Akamai (their CDN) blocks the "HeadlessChrome" user agent and stripped-down Chromium
+// builds (e.g. @sparticuz/chromium on Vercel), so this needs real Google Chrome
+// with a normal user agent. GitHub's ubuntu runners have Chrome installed.
 
-import type { Browser, Page } from "playwright-core";
+import { chromium, type Browser, type Page } from "playwright-core";
 
 export const LM_HARGA_URL = "https://logammulia.com/harga-emas";
 export const LM_HOME_URL = "https://logammulia.com/";
@@ -19,38 +17,9 @@ export const LM_HOME_URL = "https://logammulia.com/";
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-async function launch(): Promise<Browser> {
-  const { chromium } = await import("playwright-core");
+/** Google Chrome, or the browser at CHROME_PATH. */
+function launch(): Promise<Browser> {
   const args = ["--disable-blink-features=AutomationControlled"];
-
-  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
-    // @sparticuz/chromium only unpacks the system libraries Chromium needs (libnss3 etc.)
-    // and sets LD_LIBRARY_PATH when it detects a Node 20/22 Lambda via this variable.
-    // Vercel (build and functions) runs on Amazon Linux 2023 but does not set it,
-    // which makes Chromium fail with "libnss3.so: cannot open shared object file".
-    // Must be set before the import: the package reads it when it loads.
-    process.env.AWS_LAMBDA_JS_RUNTIME ??= "nodejs22.x";
-    const sparticuz = (await import("@sparticuz/chromium")).default;
-
-    // During `next build`, several worker processes render pages at once and share /tmp.
-    // The first one unpacks /tmp/chromium; the others can see the file while it is still
-    // being written and fail with ETXTBSY (or a partial binary). Wait and try again.
-    for (let attempt = 1; ; attempt++) {
-      try {
-        return await chromium.launch({
-          executablePath: await sparticuz.executablePath(),
-          // --single-process is meant for Puppeteer; with Playwright it crashes the browser
-          // ("Target page, context or browser has been closed").
-          args: [...sparticuz.args.filter((a) => a !== "--single-process"), ...args],
-          headless: true,
-        });
-      } catch (e) {
-        if (attempt >= 5) throw e;
-        await new Promise((r) => setTimeout(r, 1500 * attempt));
-      }
-    }
-  }
-
   if (process.env.CHROME_PATH) {
     return chromium.launch({ executablePath: process.env.CHROME_PATH, args, headless: true });
   }
@@ -79,10 +48,7 @@ export async function scrapeLogamMulia(): Promise<{ hargaText: string; homeText:
   }
 }
 
-/**
- * Satu browser, satu tab, dua halaman berurutan. Di Vercel Chromium berjalan dengan
- * sumber daya terbatas; beberapa context/tab sekaligus bisa membuatnya crash.
- */
+/** One browser, one tab, the two pages one after another. */
 async function scrapeOnce(): Promise<{ hargaText: string; homeText: string }> {
   const browser = await launch();
   try {

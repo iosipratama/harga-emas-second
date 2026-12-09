@@ -1,0 +1,49 @@
+# Scrapes Antam's prices and commits data/prices.json when they change.
+# The website reads that file, so it never has to run a browser itself.
+#
+# Antam usually updates once a day in the morning. Running every hour from 05:00 to 17:00 WIB
+# catches the update (and any second change) even when a run fails or GitHub delays it.
+# A failed run makes GitHub email the repo owner. Run it by hand from the Actions tab.
+
+name: Update prices
+
+on:
+  schedule:
+    - cron: "7 22,23,0-10 * * *" # minute 7 of every hour, 05:07–17:07 WIB (UTC+7)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest # has Google Chrome installed
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Scrape prices
+        run: npm run update-prices
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- data/prices.json; then
+            echo "No price change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/prices.json
+          git commit -m "Update prices $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
