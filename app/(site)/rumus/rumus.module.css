@@ -1,0 +1,18 @@
+.formulas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.example {
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+.body {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}

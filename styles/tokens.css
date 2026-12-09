@@ -1,0 +1,56 @@
+/*
+ * Design tokens. Every color, radius and shadow used in the app lives here,
+ * so a palette change only touches this file.
+ */
+:root {
+  /* Surfaces */
+  --color-backdrop: #ece6d8; /* outside the phone-width column */
+  --color-surface: #faf7f0; /* the column itself */
+  --color-surface-blur: rgba(250, 247, 240, 0.92);
+  --color-card: #ffffff;
+  --color-inverse: #1c1a17; /* dark cards */
+
+  /* Text */
+  --color-ink: #1c1a17;
+  --color-body: #3a352c;
+  --color-muted: #5c5648;
+  --color-subtle: #6b6455;
+  --color-ink-inverse: #f6f1e6;
+  --color-muted-inverse: #b9b19f;
+
+  /* Lines */
+  --color-divider: #f1ece0; /* inside cards */
+  --color-divider-strong: #e9e2d2; /* on the page surface */
+  --color-track-inverse: rgba(246, 241, 230, 0.16);
+
+  /* Brand */
+  --color-gold: #e3bc55;
+  --color-gold-soft: #f5ebcb;
+  --color-gold-ink: #6a4f08;
+  --color-live: #12924b;
+  --color-link: #0e7a3e;
+  --color-link-hover: #0a5c2e;
+
+  /* Price zones (cara baca) */
+  --color-zone-cheap: #12924b;
+  --color-zone-fair: #d9a520;
+  --color-zone-pricey: #c0533a;
+  --color-zone-cheap-bar: #4fb37c;
+  --color-zone-fair-bar: #e3bc55;
+  --color-zone-pricey-bar: #e0795f;
+
+  /* Shape */
+  --radius-hero: 24px;
+  --radius-card: 20px;
+  --radius-icon: 14px;
+  --radius-logo: 9px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 0 0 1px rgba(28, 26, 23, 0.06), 0 8px 24px -12px rgba(28, 26, 23, 0.12);
+  --shadow-hero: 0 1px 2px rgba(28, 26, 23, 0.2), 0 16px 32px -12px rgba(28, 26, 23, 0.35);
+  --shadow-pill: 0 0 0 1px rgba(28, 26, 23, 0.07);
+
+  /* Layout */
+  --column-width: 480px;
+  --gutter: 20px;
+}

@@ -1,0 +1,7 @@
+.footer {
+  margin-top: auto;
+  padding: 20px var(--gutter) 32px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-subtle);
+}

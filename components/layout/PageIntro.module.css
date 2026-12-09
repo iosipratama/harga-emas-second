@@ -1,0 +1,11 @@
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lead {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}

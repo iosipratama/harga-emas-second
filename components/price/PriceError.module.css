@@ -1,0 +1,26 @@
+.error {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card), inset 3px 0 0 var(--color-zone-pricey);
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.text {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+.code {
+  font-size: 12px;
+  color: var(--color-subtle);
+  overflow-wrap: anywhere;
+}

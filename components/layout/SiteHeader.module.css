@@ -1,0 +1,64 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px var(--gutter);
+  background: var(--color-surface-blur);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--color-ink);
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-logo);
+  background: var(--color-inverse);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoBar {
+  width: 15px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--color-gold);
+  transform: skewX(-14deg);
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.menuButton {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink);
+}
+
+.menuButton:hover {
+  color: var(--color-ink);
+  background: rgba(28, 26, 23, 0.05);
+}

@@ -1,0 +1,28 @@
+.section {
+  display: flex;
+  flex-direction: column;
+}
+
+.intro {
+  padding: 20px var(--gutter) 24px;
+}
+
+.flush {
+  padding: 0 var(--gutter) 24px;
+}
+
+.end {
+  padding: 4px var(--gutter) 28px;
+}
+
+.gap-sm {
+  gap: 12px;
+}
+
+.gap-md {
+  gap: 16px;
+}
+
+.gap-lg {
+  gap: 20px;
+}
