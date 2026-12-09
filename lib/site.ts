@@ -3,6 +3,19 @@
 
 export const SITE_NAME = "Cek Harga Emas";
 export const DISCLAIMER = "Harga patokan, bukan harga resmi Antam.";
+export const SITE_DESCRIPTION =
+  "Kisaran harga wajar emas Antam second per keping, diperbarui otomatis tiap hari dari harga butik dan buyback Logam Mulia.";
+
+/**
+ * Public address of the site, used for absolute links in link previews.
+ * On Vercel this is the production domain (it follows a custom domain once
+ * you add one). Set NEXT_PUBLIC_SITE_URL to override.
+ */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
 
 export type SitePage = {
   href: string;

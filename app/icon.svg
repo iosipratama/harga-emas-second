@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Logo mark, same shape as the header logo (SiteHeader.module.css). -->
+  <rect width="32" height="32" rx="9" fill="#1c1a17"/>
+  <rect x="-7.5" y="-4.5" width="15" height="9" rx="2" fill="#e3bc55" transform="translate(16 16) skewX(-14)"/>
+</svg>

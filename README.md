@@ -37,25 +37,31 @@ Jalankan scrape manual di GitHub: tab **Actions → Update prices → Run workfl
 
 ```
 app/
-  layout.tsx            Root layout: font, global CSS, kolom selebar HP
+  layout.tsx            Root layout: font, global CSS, kolom selebar HP, metadata
   (site)/               Halaman konten (header + footer dari (site)/layout.tsx)
     page.tsx            Beranda: harga hari ini
     cara-baca/ keaslian/ tips/ rumus/ tentang/
   menu/page.tsx         Halaman menu (header dengan tombol tutup)
+  not-found.tsx         Halaman 404
+  icon.svg              Logo mark (sumber untuk semua ikon)
+  favicon.ico, apple-icon.png, opengraph-image.png
+                        Dibuat oleh scripts/brand-images.ts
 components/
   layout/               SiteHeader, SiteFooter, Section, PageIntro
   ui/                   Card (+ CardItem, CardKeyValue, CheckItem), LinkCard, Callout, Icon
   price/                RangeCard, PriceTable, UpdateBadge, PriceError
 lib/
   prices.ts             Baca data/prices.json, rumus kisaran wajar (loadPrices)
+  format.ts             Format angka "juta", berat, tanggal WIB
+  site.ts               Nama situs, alamat, daftar halaman (menu + link "Selanjutnya")
   scraper/              Hanya dipakai scripts/update-prices.ts
     browser.ts          Buka logammulia.com dengan Google Chrome
     parse.ts            Baca angka dari teks halaman
-scripts/update-prices.ts  Scrape lalu tulis data/prices.json
+scripts/
+  update-prices.ts      Scrape lalu tulis data/prices.json
+  brand-images.ts       Gambar preview link + ikon (npm run brand-images)
 data/prices.json        Harga terakhir (diperbarui GitHub Actions)
 .github/workflows/      Jadwal scrape
-  format.ts             Format angka "juta", berat, tanggal WIB
-  site.ts               Nama situs, daftar halaman (menu + link "Selanjutnya")
 styles/
   tokens.css            Semua warna, radius, shadow (ubah palet di sini)
   globals.css           Gaya dasar (body, h1, h2, link)
@@ -67,3 +73,4 @@ Gaya tiap komponen ada di file `*.module.css` di sebelahnya.
 - Tambah halaman: buat folder di `app/(site)/`, lalu daftarkan di `PAGES` (`lib/site.ts`) supaya muncul di menu.
 - Ubah teks langkah/tips: array di bagian atas file halaman masing-masing.
 - Harga dipakai di beranda, cara baca, dan rumus, semua lewat `loadPrices()`.
+- Ganti logo atau teks preview link: ubah `app/icon.svg` atau teks di `scripts/brand-images.ts`, lalu jalankan `npm run brand-images` (butuh Google Chrome).

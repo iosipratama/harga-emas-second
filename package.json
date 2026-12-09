@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "update-prices": "tsx scripts/update-prices.ts"
+    "update-prices": "tsx scripts/update-prices.ts",
+    "brand-images": "tsx scripts/brand-images.ts"
   },
   "dependencies": {
     "next": "^16.0.0",
