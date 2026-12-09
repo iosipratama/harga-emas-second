@@ -3,6 +3,8 @@
 
 export const SITE_NAME = "Cek Harga Emas";
 export const DISCLAIMER = "Harga patokan, bukan harga resmi Antam.";
+export const THREADS_URL = "https://www.threads.com/@iosipratama";
+export const REPO_URL = "https://github.com/iosipratama/harga-emas-second";
 export const SITE_DESCRIPTION =
   "Kisaran harga wajar emas Antam second per keping, diperbarui otomatis tiap hari dari harga butik dan buyback Logam Mulia.";
 
