@@ -1,3 +1,9 @@
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .tableHead {
   display: flex;
   align-items: baseline;

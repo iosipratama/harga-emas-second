@@ -44,8 +44,9 @@ app/
   menu/page.tsx         Halaman menu (header dengan tombol tutup)
   not-found.tsx         Halaman 404
   icon.svg              Logo mark (sumber untuk semua ikon)
-  favicon.ico, apple-icon.png, opengraph-image.png
+  favicon.ico, apple-icon.png
                         Dibuat oleh scripts/brand-images.ts
+  opengraph-image.jpg   Gambar preview link (ganti manual, 1200×630)
 components/
   layout/               SiteHeader, SiteFooter, Section, PageIntro
   ui/                   Card (+ CardItem, CardKeyValue, CheckItem), LinkCard, Callout, Icon
@@ -59,7 +60,8 @@ lib/
     parse.ts            Baca angka dari teks halaman
 scripts/
   update-prices.ts      Scrape lalu tulis data/prices.json
-  brand-images.ts       Gambar preview link + ikon (npm run brand-images)
+  brand-images.ts       Ikon dari logo mark (npm run brand-images)
+assets/images/          Gambar yang dipakai di halaman (hero beranda)
 data/prices.json        Harga terakhir (diperbarui GitHub Actions)
 .github/workflows/      Jadwal scrape
 styles/
@@ -73,4 +75,5 @@ Gaya tiap komponen ada di file `*.module.css` di sebelahnya.
 - Tambah halaman: buat folder di `app/(site)/`, lalu daftarkan di `PAGES` (`lib/site.ts`) supaya muncul di menu.
 - Ubah teks langkah/tips: array di bagian atas file halaman masing-masing.
 - Harga dipakai di beranda, cara baca, dan rumus, semua lewat `loadPrices()`.
-- Ganti logo atau teks preview link: ubah `app/icon.svg` atau teks di `scripts/brand-images.ts`, lalu jalankan `npm run brand-images` (butuh Google Chrome).
+- Ganti logo: ubah `app/icon.svg`, lalu jalankan `npm run brand-images` (butuh Google Chrome).
+- Ganti gambar preview link: timpa `app/opengraph-image.jpg` (1200×630, usahakan di bawah 300 KB supaya muncul di WhatsApp) dan sesuaikan `app/opengraph-image.alt.txt`.

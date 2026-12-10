@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Section } from "@/components/layout/Section";
 import { PageIntro } from "@/components/layout/PageIntro";
@@ -7,6 +8,7 @@ import { RangeCard } from "@/components/price/RangeCard";
 import { UpdateBadge } from "@/components/price/UpdateBadge";
 import { LinkCard } from "@/components/ui/LinkCard";
 import { loadPrices, oneGram } from "@/lib/prices";
+import heroImage from "@/assets/images/hero-emas-antam.png";
 import styles from "./home.module.css";
 
 // Re-rendered in the background at most every 10 minutes to pick up new prices.
@@ -20,6 +22,15 @@ export default async function HomePage() {
   return (
     <>
       <Section>
+        {/* Decorative, so empty alt. Above the fold: load right away. */}
+        <Image
+          src={heroImage}
+          alt=""
+          sizes="(max-width: 480px) calc(100vw - 40px), 440px"
+          loading="eager"
+          fetchPriority="high"
+          className={styles.hero}
+        />
         <PageIntro
           title="Harga wajar emas Antam second"
           eyebrow={data && <UpdateBadge iso={data.updatedAt ?? data.fetchedAt} />}
