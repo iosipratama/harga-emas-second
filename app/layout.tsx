@@ -1,26 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { OPEN_GRAPH_BASE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { allo } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 // Icons and the link preview image come from files in app/
-// (icon.svg, apple-icon.png, favicon.ico, opengraph-image.png);
+// (icon.svg, apple-icon.png, favicon.ico, opengraph-image.jpg);
 // regenerate them with `npm run brand-images`.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Harga Emas Antam Second Hari Ini",
+    default: "Panduan Beli & Jual Emas Antam Second · Cek Harga Emas",
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   // No title/description here on purpose: Next.js then fills og:title and
-  // og:description from each page's own title and description.
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    locale: "id_ID",
-  },
+  // og:description from each page's own title and description. The home page
+  // sets its own casual share text in app/(site)/page.tsx.
+  openGraph: { ...OPEN_GRAPH_BASE },
   twitter: { card: "summary_large_image" },
 };
 
