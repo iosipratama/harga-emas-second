@@ -1,3 +1,4 @@
+import type { Metadata, ResolvingMetadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Section } from "@/components/layout/Section";
@@ -9,11 +10,36 @@ import { UpdateBadge } from "@/components/price/UpdateBadge";
 import { LinkCard } from "@/components/ui/LinkCard";
 import { loadPrices, oneGram } from "@/lib/prices";
 import heroImage from "@/assets/images/hero-emas-antam.png";
+import { OPEN_GRAPH_BASE, SHARE_DESCRIPTION, SHARE_TITLE } from "@/lib/site";
 import styles from "./home.module.css";
 
 // Re-rendered in the background at most every 10 minutes to pick up new prices.
 // Must be a literal; matches PRICES_TTL in lib/prices.ts.
 export const revalidate = 600;
+
+// Casual link preview text for shares. The <title> and meta description
+// come from the root layout. Setting openGraph here replaces the parent's,
+// so carry over the preview image from app/opengraph-image.jpg.
+export async function generateMetadata(
+  _props: unknown,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  const { openGraph, twitter } = await parent;
+  return {
+    openGraph: {
+      ...OPEN_GRAPH_BASE,
+      title: SHARE_TITLE,
+      description: SHARE_DESCRIPTION,
+      images: openGraph?.images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: SHARE_TITLE,
+      description: SHARE_DESCRIPTION,
+      images: twitter?.images,
+    },
+  };
+}
 
 export default async function HomePage() {
   const { data, error } = await loadPrices();

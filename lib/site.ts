@@ -6,7 +6,21 @@ export const DISCLAIMER = "Harga patokan, bukan harga resmi Antam.";
 export const THREADS_URL = "https://www.threads.com/@iosipratama";
 export const REPO_URL = "https://github.com/iosipratama/harga-emas-second";
 export const SITE_DESCRIPTION =
-  "Kisaran harga wajar emas Antam second per keping, diperbarui otomatis tiap hari dari harga butik dan buyback Logam Mulia.";
+  "Panduan beli dan jual emas Antam second, lengkap dengan harga wajar 0,5 g sampai 100 g. Diperbarui tiap hari dari harga butik dan buyback Logam Mulia.";
+
+// Link preview text for the home page (WhatsApp, X, Threads). Sentence case
+// and casual on purpose; the search title above stays in title case.
+export const SHARE_TITLE = "Panduan beli & jual emas Antam second";
+export const SHARE_DESCRIPTION =
+  "Mau beli atau jual emas Antam second? Cek dulu harga wajarnya hari ini.";
+
+// Shared Open Graph fields. Next.js merges metadata shallowly, so a page that
+// sets its own openGraph must spread these in or it loses them.
+export const OPEN_GRAPH_BASE = {
+  type: "website",
+  siteName: SITE_NAME,
+  locale: "id_ID",
+} as const;
 
 /**
  * Public address of the site, used for absolute links in link previews.
