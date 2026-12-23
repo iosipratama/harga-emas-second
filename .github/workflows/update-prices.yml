@@ -24,17 +24,20 @@ jobs:
     runs-on: ubuntu-latest # has Google Chrome installed
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
 
+      # Chrome with a (virtual) window: Akamai treats headless Chrome on a datacenter IP as a bot.
       - name: Scrape prices
-        run: npm run update-prices
+        run: xvfb-run -a npm run update-prices
+        env:
+          HEADFUL: "1"
 
       - name: Commit if changed
         run: |
