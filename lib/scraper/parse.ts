@@ -53,11 +53,13 @@ export function parseUpdatedText(text: string): string | undefined {
 
 const MONTHS = ["januari", "februari", "maret", "april", "mei", "juni", "juli", "agustus", "september", "oktober", "november", "desember"];
 
-/** "08 Desember 2026 08:23" (WIB) -> ISO. Format lain dicoba lewat Date.parse. */
+/** "08 Desember 2026 08:23" / "23 Des 2026 06:32" (WIB) -> ISO. Format lain dicoba lewat Date.parse. */
 export function parseUpdatedAt(text?: string): string | undefined {
   if (!text) return undefined;
   const m = text.match(/^(\d{1,2})[\s-]([A-Za-z]+)[\s-](\d{4})(?:\s+(\d{1,2})[:.](\d{2}))?/);
-  const month = m ? MONTHS.findIndex((x) => x.startsWith(m[2].toLowerCase().slice(0, 3))) : -1;
+  // Full names or Indonesian abbreviations ("Des", "Okt", "Agt").
+  const abbr = m?.[2].toLowerCase().slice(0, 3).replace("agt", "agu");
+  const month = abbr ? MONTHS.findIndex((x) => x.startsWith(abbr)) : -1;
   if (m && month >= 0) {
     const pad = (n: string | number) => String(n).padStart(2, "0");
     return new Date(`${m[3]}-${pad(month + 1)}-${pad(m[1])}T${pad(m[4] ?? 0)}:${m[5] ?? "00"}:00+07:00`).toISOString();

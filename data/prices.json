@@ -1,19 +1,19 @@
 {
-  "source": "Logam Mulia",
-  "sourceUrl": "https://logammulia.com/harga-emas",
-  "updatedText": "21 Desember 2026 06:49",
-  "updatedAt": "2026-12-20T23:49:00.000Z",
-  "scrapedAt": "2026-12-21T01:05:39.326Z",
-  "buybackPerGram": 2187000,
+  "source": "Logam Mulia via HargaEmas.com",
+  "sourceUrl": "https://www.hargaemas.com/",
+  "updatedText": "23 Des 2026 06:32",
+  "updatedAt": "2026-12-22T23:32:00.000Z",
+  "scrapedAt": "2026-12-23T03:33:02.324Z",
+  "buybackPerGram": 2149000,
   "butik": {
-    "1": 2458000,
-    "2": 4856000,
-    "3": 7259000,
-    "5": 12065000,
-    "10": 24075000,
-    "25": 60062000,
-    "50": 120045000,
-    "100": 240012000,
-    "0.5": 1279000
+    "1": 2430000,
+    "2": 4800000,
+    "3": 7175000,
+    "5": 11925000,
+    "10": 23795000,
+    "25": 59362000,
+    "50": 118645000,
+    "100": 237212000,
+    "0.5": 1265000
   }
 }

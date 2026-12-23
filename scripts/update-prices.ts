@@ -1,4 +1,8 @@
-// Scrapes today's Antam prices and writes data/prices.json.
+// Reads today's Antam prices and writes data/prices.json.
+//
+// Source: hargaemas.com, which republishes Logam Mulia's prices as plain HTML. Logam Mulia
+// itself blocks GitHub's runners (HTTP 403), so it's only a fallback: it still works
+// from a home connection with Google Chrome installed.
 //
 //   npm run update-prices
 //
@@ -11,7 +15,8 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { PriceSnapshot } from "../lib/prices";
 import { LM_HARGA_URL, scrapeLogamMulia } from "../lib/scraper/browser";
-import { parseButikPrices, parseBuyback, parseUpdatedAt, parseUpdatedText, validate } from "../lib/scraper/parse";
+import { fetchHargaEmas, HE_URL } from "../lib/scraper/hargaemas";
+import { parseButikPrices, parseBuyback, parseUpdatedAt, parseUpdatedText, validate, WEIGHTS } from "../lib/scraper/parse";
 
 const FILE = path.join(process.cwd(), "data", "prices.json");
 
@@ -20,18 +25,40 @@ function fingerprint(s: Partial<PriceSnapshot>): string {
   return JSON.stringify([s.buybackPerGram, s.butik, s.updatedText]);
 }
 
-async function main() {
-  const { hargaText, homeText } = await scrapeLogamMulia();
+type Read = { source: string; sourceUrl: string; butik: Map<number, number>; buyback: number; updatedText?: string };
 
-  const butik = parseButikPrices(hargaText);
+async function fromHargaEmas(): Promise<Read> {
+  const p = await fetchHargaEmas();
+  const butik = new Map([...p.butik].filter(([w]) => WEIGHTS.includes(w)));
+  return { source: "Logam Mulia via HargaEmas.com", sourceUrl: HE_URL, butik, buyback: p.buybackPerGram, updatedText: p.updatedText };
+}
+
+async function fromLogamMulia(): Promise<Read> {
+  const { hargaText, homeText } = await scrapeLogamMulia();
   const buyback = parseBuyback(homeText);
   if (!buyback) throw new Error("Harga buyback tidak ditemukan di beranda Logam Mulia");
-  validate(butik, buyback);
+  return { source: "Logam Mulia", sourceUrl: LM_HARGA_URL, butik: parseButikPrices(hargaText), buyback, updatedText: parseUpdatedText(hargaText) };
+}
 
-  const updatedText = parseUpdatedText(hargaText);
+/** hargaemas.com first; Logam Mulia's own site (needs Chrome, blocked on GitHub) if that fails. */
+async function read(): Promise<Read> {
+  try {
+    const r = await fromHargaEmas();
+    validate(r.butik, r.buyback);
+    return r;
+  } catch (e) {
+    console.warn(`[hargaemas] gagal, coba Logam Mulia langsung: ${e instanceof Error ? e.message : e}`);
+    const r = await fromLogamMulia();
+    validate(r.butik, r.buyback);
+    return r;
+  }
+}
+
+async function main() {
+  const { source, sourceUrl, butik, buyback, updatedText } = await read();
   const snapshot: PriceSnapshot = {
-    source: "Logam Mulia",
-    sourceUrl: LM_HARGA_URL,
+    source,
+    sourceUrl,
     updatedText,
     updatedAt: parseUpdatedAt(updatedText),
     scrapedAt: new Date().toISOString(),

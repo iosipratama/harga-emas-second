@@ -1,5 +1,6 @@
 // Opens logammulia.com in headless Google Chrome and returns the visible page text.
-// Used only by scripts/update-prices.ts (GitHub Actions or locally), never by the website.
+// Used only as a fallback by scripts/update-prices.ts, never by the website. Since Dec 2026
+// Akamai answers GitHub's runners with "Access Denied", so in practice this only works locally.
 //
 // Why a browser: logammulia.com is a Nuxt app. The HTML is empty and prices appear only
 // after JavaScript calls their API (whose responses are encrypted). Reading the rendered
@@ -8,28 +9,45 @@
 // Akamai (their CDN) blocks the "HeadlessChrome" user agent and stripped-down Chromium
 // builds (e.g. @sparticuz/chromium on Vercel), so this needs real Google Chrome
 // with a normal user agent. GitHub's ubuntu runners have Chrome installed.
+//
+// The UA is built from the running browser's version and OS: a fixed, outdated UA that
+// disagrees with the real browser is an easy bot signal. HEADFUL=1 shows the window.
 
 import { chromium, type Browser, type Page } from "playwright-core";
 
 export const LM_HARGA_URL = "https://logammulia.com/harga-emas";
 export const LM_HOME_URL = "https://logammulia.com/";
 
-const USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+/** The UA normal Chrome of this version sends on this OS (Chrome reports only the major version). */
+function userAgent(browserVersion: string): string {
+  const major = browserVersion.split(".")[0];
+  const os =
+    process.platform === "darwin"
+      ? "Macintosh; Intel Mac OS X 10_15_7"
+      : process.platform === "win32"
+        ? "Windows NT 10.0; Win64; x64"
+        : "X11; Linux x86_64";
+  return `Mozilla/5.0 (${os}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${major}.0.0.0 Safari/537.36`;
+}
 
-/** Google Chrome, or the browser at CHROME_PATH. */
+/** Google Chrome, or the browser at CHROME_PATH. Headless unless HEADFUL=1 (needs a display). */
 function launch(): Promise<Browser> {
   const args = ["--disable-blink-features=AutomationControlled"];
+  const headless = process.env.HEADFUL !== "1";
   if (process.env.CHROME_PATH) {
-    return chromium.launch({ executablePath: process.env.CHROME_PATH, args, headless: true });
+    return chromium.launch({ executablePath: process.env.CHROME_PATH, args, headless });
   }
-  return chromium.launch({ channel: "chrome", args, headless: true });
+  return chromium.launch({ channel: "chrome", args, headless });
 }
 
 /** Buka `url` di tab yang sudah ada, tunggu sampai teksnya memenuhi `ready`, lalu kembalikan teks yang tampil. */
 async function pageText(page: Page, url: string, ready: RegExp): Promise<string> {
   const res = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
-  if (res && res.status() >= 400) throw new Error(`${url} -> HTTP ${res.status()}`);
+  if (res && res.status() >= 400) {
+    // Akamai's block page says "Access Denied" with a reference number; log it to tell blocks from outages.
+    const body = (await page.evaluate(() => document.body?.innerText ?? "").catch(() => "")).replace(/\s+/g, " ");
+    throw new Error(`${url} -> HTTP ${res.status()}${body ? ` (${body.slice(0, 160)})` : ""}`);
+  }
   await page.waitForFunction(
     ([src, flags]) => new RegExp(src, flags).test(document.body?.innerText ?? ""),
     [ready.source, ready.flags] as const,
@@ -52,7 +70,7 @@ export async function scrapeLogamMulia(): Promise<{ hargaText: string; homeText:
 async function scrapeOnce(): Promise<{ hargaText: string; homeText: string }> {
   const browser = await launch();
   try {
-    const ctx = await browser.newContext({ userAgent: USER_AGENT, locale: "id-ID" });
+    const ctx = await browser.newContext({ userAgent: userAgent(browser.version()), locale: "id-ID" });
     const page = await ctx.newPage();
     // Gambar, font, dan video tidak perlu, supaya lebih cepat.
     await page.route("**/*", (route) =>
