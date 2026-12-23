@@ -1,5 +1,6 @@
 // Opens logammulia.com in headless Google Chrome and returns the visible page text.
-// Used only by scripts/update-prices.ts (GitHub Actions or locally), never by the website.
+// Used only as a fallback by scripts/update-prices.ts, never by the website. Since Dec 2026
+// Akamai answers GitHub's runners with "Access Denied", so in practice this only works locally.
 //
 // Why a browser: logammulia.com is a Nuxt app. The HTML is empty and prices appear only
 // after JavaScript calls their API (whose responses are encrypted). Reading the rendered
@@ -9,10 +10,8 @@
 // builds (e.g. @sparticuz/chromium on Vercel), so this needs real Google Chrome
 // with a normal user agent. GitHub's ubuntu runners have Chrome installed.
 //
-// In Dec 2026 the GitHub runner started getting HTTP 403 while the same script worked from
-// a home connection. A fixed Mac/Chrome 131 UA sent from newer Linux Chrome is an obvious bot
-// signal, so the UA is now built from the running browser's version and OS, and on CI Chrome
-// runs with a window (HEADFUL=1 under xvfb-run) instead of headless.
+// The UA is built from the running browser's version and OS: a fixed, outdated UA that
+// disagrees with the real browser is an easy bot signal. HEADFUL=1 shows the window.
 
 import { chromium, type Browser, type Page } from "playwright-core";
 
