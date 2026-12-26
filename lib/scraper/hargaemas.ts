@@ -60,20 +60,43 @@ export function parseHargaEmas(html: string): HargaEmasPrices {
   return { butik, buybackPerGram, updatedText };
 }
 
-/** Download and parse hargaemas.com. Retries once. */
-export async function fetchHargaEmas(): Promise<HargaEmasPrices> {
-  const once = async () => {
-    const res = await fetch(HE_URL, {
-      headers: { "user-agent": USER_AGENT, "accept-language": "id-ID,id;q=0.9" },
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!res.ok) throw new Error(`${HE_URL} -> HTTP ${res.status}`);
-    return parseHargaEmas(await res.text());
-  };
+/**
+ * Waits between attempts, in ms. The site is sometimes caught mid-update: the Antam section is
+ * missing, or the headline has the new price while the table still has the old one. An instant
+ * retry reads the same broken page, so on GitHub (where there is no working fallback) keep
+ * trying for about 6 minutes. Locally, retry once and move on to Logam Mulia.
+ */
+const RETRY_DELAYS = process.env.CI ? [15_000, 45_000, 120_000, 180_000] : [3_000];
+
+/** Short description of a page we couldn't parse, so the log shows what the site really sent. */
+function describe(html: string): string {
+  const text = stripTags(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, " "));
+  return `${html.length} karakter, isi: "${text.slice(0, 300)}"`;
+}
+
+async function fetchOnce(): Promise<HargaEmasPrices> {
+  const res = await fetch(HE_URL, {
+    headers: { "user-agent": USER_AGENT, "accept-language": "id-ID,id;q=0.9" },
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) throw new Error(`${HE_URL} -> HTTP ${res.status}`);
+  const html = await res.text();
   try {
-    return await once();
+    return parseHargaEmas(html);
   } catch (e) {
-    console.warn(`[hargaemas] percobaan pertama gagal, coba lagi: ${e instanceof Error ? e.message : e}`);
-    return once();
+    throw new Error(`${e instanceof Error ? e.message : e} (${describe(html)})`);
+  }
+}
+
+/** Download and parse hargaemas.com, waiting between attempts (see RETRY_DELAYS). */
+export async function fetchHargaEmas(delays: number[] = RETRY_DELAYS): Promise<HargaEmasPrices> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fetchOnce();
+    } catch (e) {
+      if (i >= delays.length) throw e;
+      console.warn(`[hargaemas] percobaan ${i + 1} gagal, coba lagi dalam ${delays[i] / 1000} detik: ${e instanceof Error ? e.message : e}`);
+      await new Promise((r) => setTimeout(r, delays[i]));
+    }
   }
 }

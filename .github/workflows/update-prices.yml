@@ -23,7 +23,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15 # the scraper may retry for about 6 minutes (lib/scraper/hargaemas.ts)
     steps:
       - uses: actions/checkout@v5
 
